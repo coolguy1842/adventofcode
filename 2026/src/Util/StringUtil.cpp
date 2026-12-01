@@ -9,7 +9,7 @@ void StringUtil::split(const std::string& str, const char& delim, const std::fun
     const char* cur = str.data();
     while(*cur != '\0') {
         const char* next = strchrnul(cur, delim);
-        size_t len       = next - cur;
+        const size_t len = next - cur;
 
         if(includeEmpty || len != 0) {
             callback(std::string(cur, len));
@@ -28,7 +28,7 @@ void StringUtil::split(const std::string& str, const std::string& delim, const s
     const char* cur = str.data();
     while(*cur != '\0') {
         const char* next = strstr(cur, delim.c_str());
-        size_t len       = next != nullptr ? (next - cur) : strlen(cur);
+        const size_t len = next != nullptr ? (next - cur) : strlen(cur);
 
         if(includeEmpty || len != 0) {
             callback(std::string(cur, len));
