@@ -6,6 +6,15 @@
 
 class Day2 : public IDay {
 private:
+    enum CharWaypoint : uint8_t {
+        CHAR_WAYPOINT_RED    = 'r',
+        CHAR_WAYPOINT_ORANGE = 'o',
+        CHAR_WAYPOINT_YELLOW = 'y',
+        CHAR_WAYPOINT_GREEN  = 'g',
+        CHAR_WAYPOINT_BLUE   = 'b',
+        CHAR_WAYPOINT_VIOLET = 'v'
+    };
+
     enum Waypoint : uint8_t {
         WAYPOINT_RED = 0,
         WAYPOINT_ORANGE,

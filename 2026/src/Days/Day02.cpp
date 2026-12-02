@@ -1,30 +1,29 @@
 #include <Days/Day02.hpp>
 #include <Input/Day02.hpp>
+#include <array>
 #include <cstdint>
 #include <spdlog/spdlog.h>
-#include <vector>
 
 Day2::Waypoint Day2::charToWaypoint(const char& c) {
     switch(c) {
-    case 'r': return WAYPOINT_RED;
-    case 'o': return WAYPOINT_ORANGE;
-    case 'y': return WAYPOINT_YELLOW;
-    case 'g': return WAYPOINT_GREEN;
-    case 'b': return WAYPOINT_BLUE;
-    case 'v': return WAYPOINT_VIOLET;
-    default:  return WAYPOINT_END;
+    case CHAR_WAYPOINT_RED:    return WAYPOINT_RED;
+    case CHAR_WAYPOINT_ORANGE: return WAYPOINT_ORANGE;
+    case CHAR_WAYPOINT_YELLOW: return WAYPOINT_YELLOW;
+    case CHAR_WAYPOINT_GREEN:  return WAYPOINT_GREEN;
+    case CHAR_WAYPOINT_BLUE:   return WAYPOINT_BLUE;
+    case CHAR_WAYPOINT_VIOLET: return WAYPOINT_VIOLET;
+    default:                   return WAYPOINT_END;
     }
 }
 
 uint8_t Day2::getDistance(const uint64_t& position, const char& c) { return getDistance(position, charToWaypoint(c)); }
 uint8_t Day2::getDistance(const uint64_t& position, const Waypoint& waypoint) {
     const uint8_t clampedPosition = position % WAYPOINT_END;
-
     if(clampedPosition < waypoint) {
         return waypoint - clampedPosition;
     }
 
-    return std::abs(static_cast<uint8_t>(WAYPOINT_END + waypoint) - clampedPosition);
+    return (WAYPOINT_END + waypoint) - clampedPosition;
 }
 
 void Day2::partA() {
@@ -34,35 +33,17 @@ void Day2::partA() {
 }
 
 void Day2::partB() {
-    std::vector<Waypoint> waypoints;
+    // use an array sized to fit any char to remove the need for char conversion
+    std::array<uint64_t, 1 << 8> waypointCounts = {};
     for(const char& c : input) {
-        waypoints.push_back(charToWaypoint(c));
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index)
+        waypointCounts[c]++;
     }
 
-    while(!waypoints.empty()) {
-        const uint8_t clampedPosition = bSolution % WAYPOINT_END;
-
-        auto best            = waypoints.begin();
-        uint8_t bestDistance = getDistance(bSolution, *waypoints.begin());
-
-        for(auto it = waypoints.begin(); it != waypoints.end(); it++) {
-            // will always be best to go to the current waypoint so break early if it is
-            if(*it == clampedPosition) {
-                bestDistance = getDistance(bSolution, *it);
-                best         = it;
-
-                break;
-            }
-
-            const uint8_t distance = getDistance(bSolution, *it);
-            if(bestDistance < distance) {
-                bestDistance = distance;
-                best         = it;
-            }
-        }
-
-        waypoints.erase(best);
-        bSolution += bestDistance;
+    bSolution = waypointCounts[CHAR_WAYPOINT_RED] * WAYPOINT_END;
+    for(const char waypoint : { CHAR_WAYPOINT_VIOLET, CHAR_WAYPOINT_BLUE, CHAR_WAYPOINT_GREEN, CHAR_WAYPOINT_YELLOW, CHAR_WAYPOINT_ORANGE }) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index)
+        bSolution += getDistance(bSolution, charToWaypoint(waypoint)) + ((waypointCounts[waypoint] - 1) * WAYPOINT_END);
     }
 }
 
